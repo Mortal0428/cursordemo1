@@ -88,7 +88,7 @@ public class Cursordemo1Application {
                 System.out.println("ENV " + key + " = " + value);
             }
         });
-        
+//        hhhhhhh
         // 设置Tomcat的catalina属性
         System.out.println("=== Web服务器配置 ===");
         String tempDir = "E:\\TEMP and TMP\\TMP";
