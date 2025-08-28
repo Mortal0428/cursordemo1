@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>汽车货品商城 - 商品展示</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+        
+        /* 背景动画效果 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+            animation: backgroundShift 20s ease-in-out infinite;
+            z-index: -1;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(1deg); }
+        }
+        
+        .shop-container {
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* 头部导航 */
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header h1 {
+            color: #00d4ff;
+            font-size: 28px;
+            font-weight: 600;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-link {
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            background: rgba(0, 212, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background: rgba(0, 212, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        /* 搜索和筛选 */
+        .search-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .search-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 16px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .search-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-select {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .filter-select option {
+            background: #1a1a2e;
+            color: #ffffff;
+        }
+        
+        /* 分类标签 */
+        .category-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .category-tab {
+            padding: 10px 20px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .category-tab:hover {
+            background: rgba(0, 212, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .category-tab.active {
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            color: #ffffff;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+        
+        /* 商品网格 */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .product-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00d4ff, #0099cc, #00d4ff);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .product-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        /* 商品图片 */
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(0, 212, 255, 0.1), rgba(0, 153, 204, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .product-card:hover .product-image::after {
+            opacity: 1;
+        }
+        
+        /* 商品信息 */
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .product-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        .product-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #67c23a;
+            text-shadow: 0 0 10px rgba(103, 194, 58, 0.3);
+        }
+        
+        .product-info {
+            margin-bottom: 15px;
+        }
+        
+        .product-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 5px 0;
+        }
+        
+        .product-info-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+        
+        .product-info-value {
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .product-description {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            min-height: 40px;
+        }
+        
+        /* 操作按钮 */
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            color: #ffffff;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* 加载状态 */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: #ffffff;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .shop-container {
+                padding: 15px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .search-row {
+                flex-direction: column;
+            }
+            
+            .filter-row {
+                flex-wrap: wrap;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .product-card {
+                padding: 20px;
+            }
+        }
+        
+        /* 订单对话框样式 */
+        .order-dialog {
+            background: rgba(26, 26, 46, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .order-dialog .el-dialog__header {
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+        }
+        
+        .order-dialog .el-dialog__title {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .order-dialog .el-dialog__body {
+            padding: 30px;
+            color: #ffffff !important;
+            background: rgba(26, 26, 46, 0.95) !important;
+        }
+        
+        .order-dialog .el-form-item__label {
+            color: #ffffff;
+            font-weight: 500;
+        }
+        
+        .order-dialog .el-input__inner {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            border-radius: 10px;
+        }
+        
+        .order-dialog .el-input__inner::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .order-dialog .el-button--primary {
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 500;
+        }
+        
+        .order-dialog .el-button--default {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            border-radius: 25px;
+            padding: 12px 30px;
+        }
+        
+        /* 强制对话框内所有文字为白色 */
+        .order-dialog * {
+            color: #ffffff !important;
+        }
+        
+        .order-dialog .el-form-item__label {
+            color: #ffffff !important;
+            font-weight: 500;
+        }
+        
+        .order-dialog .el-input__inner,
+        .order-dialog .el-input__wrapper {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            color: #ffffff !important;
+            border-radius: 10px;
+        }
+        
+        .order-dialog input {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+        }
+        
+        .order-dialog input::placeholder {
+            color: rgba(255, 255, 255, 0.6) !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="shop-container">
+            <!-- 头部导航 -->
+            <div class="header">
+                <h1>🚗 汽车货品商城</h1>
+                <div class="nav-links">
+                    <a href="index.html" class="nav-link">🏠 返回首页</a>
+                    <a href="login.html" class="nav-link">🔐 用户登录</a>
+                    <a href="register.html" class="nav-link">📝 用户注册</a>
+                    <a href="admin.html" class="nav-link">⚙️ 管理后台</a>
+                </div>
+            </div>
+            
+            <!-- 搜索和筛选 -->
+            <div class="search-section">
+                <div class="search-row">
+                    <input 
+                        v-model="searchKeyword" 
+                        @input="searchProducts"
+                        type="text" 
+                        class="search-input" 
+                        placeholder="搜索汽车品牌、型号或货品名称...">
+                    <button class="search-btn" @click="searchProducts">🔍 搜索</button>
+                </div>
+                
+                <div class="filter-row">
+                    <select v-model="selectedCategory" @change="searchProducts" class="filter-select">
+                        <option value="">全部分类</option>
+                        <option value="汽车">汽车</option>
+                        <option value="发动机系统">发动机系统</option>
+                        <option value="制动系统">制动系统</option>
+                        <option value="车身配件">车身配件</option>
+                        <option value="行走系统">行走系统</option>
+                        <option value="电气系统">电气系统</option>
+                    </select>
+                    
+                    <select v-model="priceRange" @change="searchProducts" class="filter-select">
+                        <option value="">价格范围</option>
+                        <option value="0-100000">10万以下</option>
+                        <option value="100000-300000">10-30万</option>
+                        <option value="300000-500000">30-50万</option>
+                        <option value="500000-1000000">50-100万</option>
+                        <option value="1000000+">100万以上</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- 分类标签 -->
+            <div class="category-tabs">
+                <div 
+                    class="category-tab" 
+                    :class="{ active: currentCategory === '全部' }"
+                    @click="selectCategory('全部')">
+                    🚗 全部商品
+                </div>
+                <div 
+                    class="category-tab" 
+                    :class="{ active: currentCategory === '汽车' }"
+                    @click="selectCategory('汽车')">
+                    🚙 汽车
+                </div>
+                <div 
+                    class="category-tab" 
+                    :class="{ active: currentCategory === '发动机系统' }"
+                    @click="selectCategory('发动机系统')">
+                    🔧 发动机系统
+                </div>
+                <div 
+                    class="category-tab" 
+                    :class="{ active: currentCategory === '制动系统' }"
+                    @click="selectCategory('制动系统')">
+                    🛑 制动系统
+                </div>
+                <div 
+                    class="category-tab" 
+                    :class="{ active: currentCategory === '车身配件' }"
+                    @click="selectCategory('车身配件')">
+                    🚗 车身配件
+                </div>
+                <div 
+                    class="category-tab" 
+                    :class="{ active: currentCategory === '行走系统' }"
+                    @click="selectCategory('行走系统')">
+                    🚶 行走系统
+                </div>
+                <div 
+                    class="category-tab" 
+                    :class="{ active: currentCategory === '电气系统' }"
+                    @click="selectCategory('电气系统')">
+                    ⚡ 电气系统
+                </div>
+            </div>
+            
+            <!-- 加载状态 -->
+            <div v-if="loading" class="loading">
+                <div class="spinner"></div>
+                <div>正在加载商品信息...</div>
+            </div>
+            
+            <!-- 商品网格 -->
+            <div v-else-if="filteredCars.length > 0 || filteredGoods.length > 0" class="products-grid">
+                <!-- 汽车商品 -->
+                <div 
+                    v-for="car in filteredCars" 
+                    :key="'car-' + car.id" 
+                    class="product-card">
+                    
+                    <!-- 汽车图片 -->
+                    <div class="product-image" :style="{ backgroundImage: 'url(' + getCarImage(car) + ')' }"></div>
+                    
+                    <div class="product-header">
+                        <div class="product-title">{{ car.brand }} {{ car.model }}</div>
+                        <div class="product-price">¥{{ formatPrice(car.price) }}</div>
+                    </div>
+                    
+                    <div class="product-info">
+                        <div class="product-info-item">
+                            <span class="product-info-label">年份:</span>
+                            <span class="product-info-value">{{ car.year }}年</span>
+                        </div>
+                        <div class="product-info-item">
+                            <span class="product-info-label">状态:</span>
+                            <span class="product-info-value" :style="{ color: car.status === '在售' ? '#67c23a' : '#f56c6c' }">
+                                {{ car.status }}
+                            </span>
+                        </div>
+                        <div class="product-info-item">
+                            <span class="product-info-label">库存:</span>
+                            <span class="product-info-value" :style="{ color: car.stock > 0 ? '#67c23a' : '#f56c6c' }">
+                                {{ car.stock }}台
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="product-description">{{ car.description || '暂无描述' }}</div>
+                    
+                    <div class="product-actions">
+                        <button class="action-btn btn-primary" @click="openOrderDialog(car)">
+                            立即购买
+                        </button>
+                        <button class="action-btn btn-secondary" @click="viewProduct('car', car)">
+                            查看详情
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 货品商品 -->
+                <div 
+                    v-for="goods in filteredGoods" 
+                    :key="'goods-' + goods.id" 
+                    class="product-card">
+                    
+                    <!-- 货品图片 -->
+                    <div class="product-image" :style="{ backgroundImage: 'url(' + getGoodsImage(goods) + ')' }"></div>
+                    
+                    <div class="product-header">
+                        <div class="product-title">{{ goods.name }}</div>
+                        <div class="product-price">¥{{ formatPrice(goods.price) }}</div>
+                    </div>
+                    
+                    <div class="product-info">
+                        <div class="product-info-item">
+                            <span class="product-info-label">分类:</span>
+                            <span class="product-info-value">{{ goods.category }}</span>
+                        </div>
+                        <div class="product-info-item">
+                            <span class="product-info-label">供应商:</span>
+                            <span class="product-info-value">{{ goods.supplier }}</span>
+                        </div>
+                        <div class="product-info-item">
+                            <span class="product-info-label">库存:</span>
+                            <span class="product-info-value" :style="{ color: goods.stock > 0 ? '#67c23a' : '#f56c6c' }">
+                                {{ goods.stock }}件
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="product-description">{{ goods.description || '暂无描述' }}</div>
+                    
+                    <div class="product-actions">
+                        <button class="action-btn btn-primary" @click="openOrderDialog(goods)">
+                            立即购买
+                        </button>
+                        <button class="action-btn btn-secondary" @click="viewProduct('goods', goods)">
+                            查看详情
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 空状态 -->
+            <div v-else class="empty-state">
+                <h3>🔍 未找到相关商品</h3>
+                <p>请尝试调整搜索条件或分类筛选</p>
+            </div>
+        </div>
+        
+        <!-- 订单对话框 -->
+        <el-dialog
+            v-model="orderDialogVisible"
+            title="确认订单"
+            width="500px"
+            class="order-dialog"
+            :close-on-click-modal="false">
+            
+            <div v-if="selectedProduct">
+                <div style="margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                    <h4 style="color: #00d4ff; margin-bottom: 10px;">
+                        {{ selectedProduct.brand ? selectedProduct.brand + ' ' + selectedProduct.model : selectedProduct.name }}
+                    </h4>
+                    <p style="color: #ffffff; margin-bottom: 5px;">
+                        价格: ¥{{ formatPrice(selectedProduct.price) }}
+                    </p>
+                    <p style="color: #ffffff;">
+                        库存: {{ selectedProduct.stock }}{{ selectedProduct.brand ? '台' : '件' }}
+                    </p>
+                </div>
+                
+                <el-form :model="orderForm" label-width="100px">
+                    <el-form-item label="购买数量">
+                        <el-input-number 
+                            v-model="orderForm.quantity" 
+                            :min="1" 
+                            :max="selectedProduct.stock"
+                            style="width: 100%;">
+                        </el-input-number>
+                    </el-form-item>
+                    
+                    <el-form-item label="客户姓名">
+                        <el-input 
+                            v-model="orderForm.customerName" 
+                            placeholder="请输入您的姓名">
+                        </el-input>
+                    </el-form-item>
+                    
+                    <el-form-item label="联系电话">
+                        <el-input 
+                            v-model="orderForm.customerPhone" 
+                            placeholder="请输入您的联系电话">
+                        </el-input>
+                    </el-form-item>
+                    
+                    <el-form-item label="订单总额">
+                        <span style="color: #67c23a; font-size: 18px; font-weight: bold;">
+                            ¥{{ formatPrice((orderForm.quantity || 1) * selectedProduct.price) }}
+                        </span>
+                    </el-form-item>
+                </el-form>
+            </div>
+            
+            <template #footer>
+                <span class="dialog-footer">
+                    <el-button @click="orderDialogVisible = false">取消</el-button>
+                    <el-button type="primary" @click="submitOrder" :loading="submitting">
+                        确认下单
+                    </el-button>
+                </span>
+            </template>
+        </el-dialog>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    
+    <script>
+        const { createApp, ref, computed, onMounted } = Vue;
+        const { ElMessage, ElMessageBox } = ElementPlus;
+        
+        createApp({
+            setup() {
+                // 响应式数据
+                const loading = ref(false);
+                const cars = ref([]);
+                const goods = ref([]);
+                const searchKeyword = ref('');
+                const selectedCategory = ref('');
+                const priceRange = ref('');
+                const currentCategory = ref('全部');
+                const orderDialogVisible = ref(false);
+                const selectedProduct = ref(null);
+                const orderForm = ref({
+                    quantity: 1,
+                    customerName: '',
+                    customerPhone: ''
+                });
+                const submitting = ref(false);
+                
+                // 计算属性 - 过滤后的汽车
+                const filteredCars = computed(() => {
+                    let filtered = cars.value.filter(car => {
+                        // 分类过滤
+                        if (currentCategory.value !== '全部' && currentCategory.value !== '汽车') {
+                            return false;
+                        }
+                        
+                        // 关键词过滤
+                        if (searchKeyword.value) {
+                            const keyword = searchKeyword.value.toLowerCase();
+                            return car.brand.toLowerCase().includes(keyword) ||
+                                   car.model.toLowerCase().includes(keyword) ||
+                                   (car.description && car.description.toLowerCase().includes(keyword));
+                        }
+                        
+                        return true;
+                    });
+                    
+                    // 价格范围过滤
+                    if (priceRange.value) {
+                        const [min, max] = priceRange.value.split('-');
+                        const minPrice = parseFloat(min);
+                        const maxPrice = max === '+' ? Infinity : parseFloat(max);
+                        
+                        filtered = filtered.filter(car => {
+                            const price = parseFloat(car.price);
+                            return price >= minPrice && price <= maxPrice;
+                        });
+                    }
+                    
+                    return filtered;
+                });
+                
+                // 计算属性 - 过滤后的货品
+                const filteredGoods = computed(() => {
+                    let filtered = goods.value.filter(item => {
+                        // 分类过滤
+                        if (currentCategory.value !== '全部' && currentCategory.value !== item.category) {
+                            return false;
+                        }
+                        
+                        // 关键词过滤
+                        if (searchKeyword.value) {
+                            const keyword = searchKeyword.value.toLowerCase();
+                            return item.name.toLowerCase().includes(keyword) ||
+                                   item.category.toLowerCase().includes(keyword) ||
+                                   (item.description && item.description.toLowerCase().includes(keyword));
+                        }
+                        
+                        return true;
+                    });
+                    
+                    // 价格范围过滤
+                    if (priceRange.value) {
+                        const [min, max] = priceRange.value.split('-');
+                        const minPrice = parseFloat(min);
+                        const maxPrice = max === '+' ? Infinity : parseFloat(max);
+                        
+                        filtered = filtered.filter(item => {
+                            const price = parseFloat(item.price);
+                            return price >= minPrice && price <= maxPrice;
+                        });
+                    }
+                    
+                    return filtered;
+                });
+                
+                // 加载数据
+                const loadData = async () => {
+                    try {
+                        loading.value = true;
+                        
+                        // 并行加载汽车和货品数据
+                        const [carsResponse, goodsResponse] = await Promise.all([
+                            axios.get('/api/cars'),
+                            axios.get('/api/goods')
+                        ]);
+                        
+                        if (carsResponse.data.success) {
+                            cars.value = carsResponse.data.data;
+                        }
+                        
+                        if (goodsResponse.data.success) {
+                            goods.value = goodsResponse.data.data;
+                        }
+                        
+                    } catch (error) {
+                        console.error('加载数据失败:', error);
+                        ElMessage.error('加载数据失败，请检查网络连接');
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+                
+                // 搜索商品
+                const searchProducts = () => {
+                    // 搜索逻辑已在computed中实现
+                };
+                
+                // 选择分类
+                const selectCategory = (category) => {
+                    currentCategory.value = category;
+                };
+                
+                // 查看商品详情
+                const viewProduct = (type, product) => {
+                    const details = type === 'car' 
+                        ? `品牌: ${product.brand}\n型号: ${product.model}\n年份: ${product.year}年\n价格: ¥${formatPrice(product.price)}\n库存: ${product.stock}台\n状态: ${product.status}`
+                        : `名称: ${product.name}\n分类: ${product.category}\n供应商: ${product.supplier}\n价格: ¥${formatPrice(product.price)}\n库存: ${product.stock}件`;
+                    
+                    ElMessageBox.alert(details, `${type === 'car' ? '汽车' : '货品'}详情`, {
+                        confirmButtonText: '确定',
+                        customClass: 'custom-message-box'
+                    });
+                };
+                
+                // 打开订单对话框
+                const openOrderDialog = (product) => {
+                    selectedProduct.value = product;
+                    orderForm.value = {
+                        quantity: 1,
+                        customerName: '',
+                        customerPhone: ''
+                    };
+                    orderDialogVisible.value = true;
+                };
+                
+                // 提交订单
+                const submitOrder = async () => {
+                    if (!orderForm.value.customerName.trim()) {
+                        ElMessage.error('请输入客户姓名');
+                        return;
+                    }
+                    
+                    if (!orderForm.value.customerPhone.trim()) {
+                        ElMessage.error('请输入联系电话');
+                        return;
+                    }
+                    
+                    try {
+                        submitting.value = true;
+                        
+                        const orderData = {
+                            carId: selectedProduct.value.brand ? selectedProduct.value.id : null,
+                            goodsId: selectedProduct.value.brand ? null : selectedProduct.value.id,
+                            quantity: orderForm.value.quantity,
+                            customerName: orderForm.value.customerName,
+                            customerPhone: orderForm.value.customerPhone
+                        };
+                        
+                        const response = await axios.post('/api/orders/shop', orderData);
+                        
+                        if (response.data.success) {
+                            ElMessage.success('下单成功! 订单号: ' + response.data.data.orderNumber);
+                            orderDialogVisible.value = false;
+                            loadData(); // 刷新库存
+                        } else {
+                            ElMessage.error('下单失败: ' + response.data.message);
+                        }
+                        
+                    } catch (error) {
+                        console.error('下单失败:', error);
+                        ElMessage.error('下单失败: ' + (error.response?.data?.message || '网络错误'));
+                    } finally {
+                        submitting.value = false;
+                    }
+                };
+                
+                // 格式化价格
+                const formatPrice = (price) => {
+                    return parseFloat(price).toLocaleString('zh-CN');
+                };
+                
+                // 获取汽车图片
+                const getCarImage = (car) => {
+                    if (car.imageUrl && car.imageUrl.trim() !== '') {
+                        return car.imageUrl;
+                    }
+                    // 使用更可靠的图片源
+                    const carImages = [
+                        'https://img0.baidu.com/it/u=2978506756,2513419797&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=331',
+                        'https://img1.baidu.com/it/u=3896367168,2985564936&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=281',
+                        'https://img2.baidu.com/it/u=2844230330,1903516533&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=375',
+                        'https://img1.baidu.com/it/u=1739350588,1971924728&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=333',
+                        'https://img0.baidu.com/it/u=1565644088,1846010034&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=313'
+                    ];
+                    return carImages[car.id % carImages.length];
+                };
+                
+                // 获取货品图片
+                const getGoodsImage = (goods) => {
+                    if (goods.imageUrl && goods.imageUrl.trim() !== '') {
+                        return goods.imageUrl;
+                    }
+                    // 使用更可靠的图片源
+                    const goodsImages = [
+                        'https://img2.baidu.com/it/u=4056697842,4067831966&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=500',
+                        'https://img1.baidu.com/it/u=1468025851,3919568260&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=375',
+                        'https://img2.baidu.com/it/u=3450077940,3338578938&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=375',
+                        'https://img0.baidu.com/it/u=3354540046,3297491616&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=500',
+                        'https://img1.baidu.com/it/u=1566442667,2695926020&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=375'
+                    ];
+                    return goodsImages[goods.id % goodsImages.length];
+                };
+                
+                // 页面加载时获取数据
+                onMounted(() => {
+                    loadData();
+                });
+                
+                return {
+                    loading,
+                    cars,
+                    goods,
+                    searchKeyword,
+                    selectedCategory,
+                    priceRange,
+                    currentCategory,
+                    filteredCars,
+                    filteredGoods,
+                    orderDialogVisible,
+                    selectedProduct,
+                    orderForm,
+                    submitting,
+                    searchProducts,
+                    selectCategory,
+                    viewProduct,
+                    openOrderDialog,
+                    submitOrder,
+                    formatPrice,
+                    getCarImage,
+                    getGoodsImage
+                };
+            }
+        }).use(ElementPlus).mount('#app');
+    </script>
+    
+    <!-- 底部返回首页链接 -->
+    <div style="
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 1000;
+        background: rgba(0, 212, 255, 0.9);
+        border-radius: 50px;
+        padding: 15px 25px;
+        box-shadow: 0 5px 20px rgba(0, 212, 255, 0.3);
+        transition: all 0.3s ease;
+    ">
+        <a href="index.html" style="
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        ">🏠 返回首页</a>
+    </div>
+    
+    <style>
+        /* 底部返回首页链接悬停效果 */
+        div[style*="position: fixed"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.4);
+        }
+    </style>
+</body>
+</html>
+

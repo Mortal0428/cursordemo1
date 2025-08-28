@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>汽车货品管理系统 - 首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        /* 背景动画效果 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.15) 0%, transparent 50%);
+            animation: backgroundShift 20s ease-in-out infinite;
+            z-index: -1;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(1deg); }
+        }
+        
+        /* 浮动粒子效果 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #00d4ff;
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        .particle:nth-child(1) { left: 5%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 15%; animation-delay: 1s; }
+        .particle:nth-child(3) { left: 25%; animation-delay: 2s; }
+        .particle:nth-child(4) { left: 35%; animation-delay: 3s; }
+        .particle:nth-child(5) { left: 45%; animation-delay: 4s; }
+        .particle:nth-child(6) { left: 55%; animation-delay: 5s; }
+        .particle:nth-child(7) { left: 65%; animation-delay: 6s; }
+        .particle:nth-child(8) { left: 75%; animation-delay: 7s; }
+        .particle:nth-child(9) { left: 85%; animation-delay: 8s; }
+        .particle:nth-child(10) { left: 95%; animation-delay: 9s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); opacity: 0.7; }
+            50% { transform: translateY(-30px) scale(1.3); opacity: 1; }
+        }
+        
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-section {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #00d4ff, #0099cc, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            letter-spacing: 3px;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: #b0b0b0;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+        
+        .hero-description {
+            font-size: 1.1rem;
+            color: #909090;
+            max-width: 800px;
+            line-height: 1.8;
+            margin: 0 auto 40px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+            margin-bottom: 50px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            margin-bottom: 60px;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .feature-card:hover::before {
+            left: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: rgba(0, 212, 255, 0.5);
+        }
+        
+        .feature-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #00d4ff;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        .feature-description {
+            color: #b0b0b0;
+            line-height: 1.6;
+        }
+        
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 60px;
+        }
+        
+        .nav-link {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+        
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .nav-link:hover::before {
+            left: 100%;
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.4);
+        }
+        
+        .system-info {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+            margin-bottom: 40px;
+        }
+        
+        .system-info h3 {
+            color: #00d4ff;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .info-item {
+            text-align: center;
+        }
+        
+        .info-label {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-link {
+                width: 100%;
+                max-width: 300px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景粒子 -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    
+    <div class="container">
+        <!-- 英雄区域 -->
+        <div class="hero-section">
+            <h1 class="hero-title">🚗 汽车货品管理系统</h1>
+            <p class="hero-subtitle">智能管理，高效运营</p>
+            <p class="hero-description">
+                基于Spring Boot + JPA + Vue.js构建的现代化汽车货品管理系统，
+                提供完整的汽车销售、配件管理、库存监控、订单处理等功能，
+                助力汽车行业数字化转型，提升管理效率。
+            </p>
+            <div class="status-badge">
+                ✅ 系统运行正常 | 端口: 8080 | 数据库: MySQL 8.0
+            </div>
+        </div>
+        
+        <!-- 功能特性 -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <span class="feature-icon">🚙</span>
+                <h3 class="feature-title">汽车管理</h3>
+                <p class="feature-description">
+                    完整的汽车信息管理，包括品牌、型号、年份、价格、库存等，
+                    支持汽车状态跟踪和库存管理。
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <span class="feature-icon">📦</span>
+                <h3 class="feature-title">货品管理</h3>
+                <p class="feature-description">
+                    全面的配件和用品管理，支持分类管理、供应商管理、
+                    价格管理和库存监控。
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <span class="feature-icon">📋</span>
+                <h3 class="feature-title">订单管理</h3>
+                <p class="feature-description">
+                    灵活的订单处理系统，支持销售订单和采购订单，
+                    完整的订单生命周期管理。
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <span class="feature-icon">🏪</span>
+                <h3 class="feature-title">库存管理</h3>
+                <p class="feature-description">
+                    实时库存监控，智能预警系统，库存周转率分析，
+                    帮助优化库存结构。
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <span class="feature-icon">📊</span>
+                <h3 class="feature-title">数据统计</h3>
+                <p class="feature-description">
+                    丰富的数据报表和分析功能，销售趋势分析，
+                    库存价值统计，业务洞察支持。
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <span class="feature-icon">👥</span>
+                <h3 class="feature-title">用户管理</h3>
+                <p class="feature-description">
+                    完善的权限管理系统，支持多角色配置，
+                    用户行为跟踪和安全控制。
+                </p>
+            </div>
+        </div>
+        
+        <!-- 导航链接 -->
+        <div class="nav-links">
+            <a href="/shop.html" class="nav-link">🛒 商品商城</a>
+            <a href="/register.html" class="nav-link">📝 用户注册</a>
+            <a href="/login.html" class="nav-link">🔐 用户登录</a>
+            <a href="/admin.html" class="nav-link">⚙️ 管理后台</a>
+            <a href="/test/hello" class="nav-link">🧪 测试接口</a>
+        </div>
+        
+        <!-- 系统信息 -->
+        <div class="system-info">
+            <h3>🚀 系统信息</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">技术架构</div>
+                    <div class="info-value">Spring Boot + JPA + Vue.js</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">数据库</div>
+                    <div class="info-value">MySQL 8.0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">安全认证</div>
+                    <div class="info-value">JWT + Spring Security</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">UI框架</div>
+                    <div class="info-value">Element Plus</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.2);">
+                <h4 style="color: #00d4ff; margin-bottom: 15px;">默认管理员账户</h4>
+                <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+                    <div>
+                        <span style="color: #b0b0b0;">超级管理员:</span>
+                        <span style="color: #ffffff; font-weight: 600;">admin / 123456</span>
+                    </div>
+                    <div>
+                        <span style="color: #b0b0b0;">普通管理员:</span>
+                        <span style="color: #ffffff; font-weight: 600;">manager / manager123</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>© 2024 汽车货品管理系统 | 基于Spring Boot + Vue.js构建</p>
+        </div>
+    </div>
+</body>
+</html>
